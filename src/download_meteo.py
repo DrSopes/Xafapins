@@ -9,7 +9,6 @@ from pathlib import Path
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from shapely.geometry import shape, Point
 from regions import region_geometry, weather_points
 
 ROOT = Path(__file__).resolve().parents[1]

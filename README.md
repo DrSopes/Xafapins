@@ -1,15 +1,16 @@
 # Xafapins · App feta per Dr.Sopes
 
-Visor orientativo de meteorología y setas para las 19 regiones de España. Interfaz en catalán, 24 especies y OpenStreetMap como único mapa base.
+Visor orientativo de meteorología y setas para las 19 regiones de España. Interfaz en catalán, 24 especies y selector de mapa base (OpenStreetMap, IGN Topográfico con curvas de nivel, IGN PNOA Ortofoto y OpenTopoMap).
 
 ## Cambios de esta versión
 
-- Retícula **visual de 250 m** al acercarse (zoom 12 o superior), generada solo para el área visible. El cálculo permanece a **500 m**; ni la retícula ni la interpolación añaden precisión a la meteorología original. La retícula es una referencia geométrica, no una parcela ni una nueva predicción por subcelda.
-- **11 opciones de bosque** más oculto: vista general, pi roig, pi negre, pi blanc, alzinars, suredes, fagedes, rouredes de roure pènol/de fulla gran, avetoses, castanyedes y ribera. Son las capas oficiales de MITECO; no representan todas las formaciones existentes.
-- **pH visible u oculto**, fijado en 0–5 cm de profundidad (SoilGrids, resolución nominal de 250 m).
-- **15 días anteriores + 7 días de previsión**. La fecha inicial es el primer día de previsión. El histórico se etiqueta por separado y muestra estimaciones retrospectivas, no avistamientos de setas ni predicciones archivadas que se emitieran entonces.
-- **24 fotos locales**, una por especie, con fuente, autor y licencia; ver PHOTO_CREDITS.md.
-- Aviso visible de desarrollo y orientación, y texto ampliado de uso y seguridad. No sirve para identificar setas, garantizar su presencia ni confirmar comestibilidad. El aviso no garantiza protección jurídica absoluta ni sustituye una revisión legal para el uso concreto.
+- **Malla raster compacta (RLE) + renderizado en Canvas**: sustituye los GeoJSON de cientos de miles de polígonos por una rejilla regular comprimida (`grid.json.gz`, ~3–7 KB por comunidad autónoma a 500 m), con corrección exacta de proyección Web Mercator y consulta de celdas en O(1). El cambio de día y especie es instantáneo y el build nacional pasa de minutos a segundos.
+- **Modelo meteorológico mejorado** (sigue siendo un índice orientativo 0–100 sin calibración de campo): incorpora lluvia antecedente ponderada por desfase biológico, balance hídrico (`pluja − ET₀`), penalización por viento seco y humedad baja de los últimos 3 días, severidad de heladas (incluyendo heladas fuertes) y transición suave en meses colindantes de temporada.
+- **Superposición simultánea de capas y mejor UX**: ahora se pueden combinar condiciones meteorológicas con bosque (MITECO) o pH (SoilGrids) con opacidades independientes; incluye slider temporal con botones anterior/siguiente/reproducir, pin y popup al clicar un punto (con botón para consultar bosque y pH a la vez), filtro de especies en temporada, sugerencias para municipios homónimos y enlaces compartibles por URL (`#hash`).
+- **Caché de teselas LRU + fallback offline (`stale-if-error`)**: el Service Worker cachea MITECO, SoilGrids e ICGC, conserva las teselas más usadas y sirve copia en caché si el servidor externo falla temporalmente.
+- Retícula **visual de 250 m** al acercarse (zoom 12 o superior), generada solo para el área visible. El cálculo permanece a **500 m**; ni la retícula ni la interpolación añaden precisión a la meteorología original.
+- **11 opciones de bosque** más oculto (MITECO) y **pH superficial 0–5 cm** (SoilGrids, resolución nominal de 250 m).
+- **15 días anteriores + 7 días de previsión** y **24 fotos locales** con créditos y licencias en PHOTO_CREDITS.md.
 
 ## Rendimiento
 

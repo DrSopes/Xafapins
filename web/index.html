@@ -1,28 +1,186 @@
 <!doctype html>
-<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Xafapins · Boscos i bolets d’Espanya</title><meta name="description" content="Mapa de bolets d’Espanya: meteorologia, tipus de bosc i pH del sòl, amb illes, Ceuta i Melilla.">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css"><link rel="stylesheet" href="app.css"><link rel="icon" type="image/jpeg" href="images/xafapins-logo.jpg"><link rel="preconnect" href="https://iepnb.gob.es" crossorigin><link rel="preconnect" href="https://maps.isric.org" crossorigin>
-<script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script><script src="environment-layers.js" defer></script><script src="visual-grid.js" defer></script><script src="app.js" defer></script></head>
-<body><div id="map" aria-label="Mapa micològic d’Espanya"></div>
-<aside class="panel" id="panel"><header><img class="brand-logo" src="images/xafapins-logo.jpg" alt="" width="72" height="72" decoding="async"><div><h1>Xafapins</h1><p>El bosc, a bon moment.</p></div><button class="mobile-toggle" id="toggle" aria-expanded="true" aria-controls="controls">−</button></header>
-<p class="development-notice"><strong>En desenvolupament · ús orientatiu</strong><br>No garanteix presència de bolets, identificació ni comestibilitat. <a href="#legal-notice">Avís d’ús</a></p><div id="controls"><p class="eyebrow">EXPLORA ESPANYA · BOSC I SÒL</p>
-<label for="region">Regió de previsió</label><select id="region" disabled></select>
-<div class="row shortcuts"><button id="all-spain">Tot Espanya</button><button id="canaries">Canàries</button></div>
-<form id="search-form"><label for="search">Poble o coordenades lat, lon</label><div class="row"><input id="search" placeholder="Olot, Berga, 42.1, 2.4" required><button type="submit">Cerca</button></div></form><p class="hint" id="search-message" role="status"></p>
-<label for="species">Espècie</label><select id="species" disabled></select><p class="hint" id="profile"></p><figure class="species-photo hidden" id="species-photo"><img id="species-image" width="480" height="320" alt="" decoding="async"><figcaption id="photo-credit"></figcaption><p class="hint">Foto de referència: no permet identificar un bolet ni confirmar-ne la comestibilitat.</p></figure>
-<label for="date">Data · històric i previsió</label><select id="date" disabled></select>
-<label for="layer">Condicions al mapa</label><select id="layer" disabled></select>
-<label for="forest">Tipus de bosc · MITECO</label><select id="forest"><option value="off">Ocult</option></select>
-<label for="soil">pH del sòl · SoilGrids</label><select id="soil"><option value="off">Ocult</option><option value="on">Visible</option></select><p class="hint">pH superficial estimat · 0–5 cm.</p>
-<p class="hint">Les capes de bosc i pH cobreixen Espanya independentment de la regió de previsió. Activa una capa i fes clic per consultar-la.</p>
-<div id="environment-legend" class="hidden"><p class="hint" id="environment-caption"></p><img id="source-legend" alt="Llegenda oficial de la capa" style="max-width:100%"></div>
-<label for="landcover">Cobertes del sòl</label><select id="landcover"><option value="off">Ocultes</option><option value="cobertes_2024">Cobertes 2024 · ICGC</option><option value="cobertes_2019_2022">Cobertes 2019–2022 · ICGC</option></select>
-<label for="opacity">Opacitat de les condicions</label><input type="range" id="opacity" min="0" max="100" value="65">
-<div class="legend"><b id="legend-title">Carregant…</b><div class="bar" id="legend-bar"></div><div class="ends"><span id="legend-min"></span><span id="legend-max"></span></div></div>
-<div class="status" id="status" role="status" aria-live="polite">Carregant dades…</div><p class="hint" id="notice"></p>
-<div id="detail" class="detail hidden" aria-live="polite"></div>
-<div id="environment-detail" class="detail hidden" aria-live="polite"></div>
-<details><summary>Com llegir el mapa</summary><p class="hint">Índex meteorològic i estacional de 0 a 100, sense calibratge de camp. No és una probabilitat de trobar bolets. Perfils provisionals: la cobertura nacional no implica presència de totes les espècies a cada regió.</p><p class="hint">El bosc prové del Mapa Forestal d’Espanya (MITECO). El pH és una estimació SoilGrids a 250 m, no una mesura local. Les dades buides no s’interpreten com a bosc absent ni pH neutre. Bosc i pH són consultes independents: encara no alteren l’índex meteorològic.</p><p class="hint">Dates meteo en Europe/Madrid per a tot el mapa, també Canàries. L’altitud és del model meteorològic. El visor no identifica bolets ni certifica comestibilitat.</p><p class="hint"><a href="https://www.miteco.gob.es/es/biodiversidad/temas/inventarios-nacionales/mapa-forestal-espana.html" target="_blank" rel="noopener">MITECO</a> · <a href="https://soilgrids.org" target="_blank" rel="noopener">SoilGrids / ISRIC</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></details>
-<details id="legal-notice"><summary>Avís d’ús i seguretat</summary><p class="hint">Xafapins, creada per Dr.Sopes, és una aplicació experimental en desenvolupament amb finalitat informativa i orientativa. Pot contenir errors, dades incompletes, retards o serveis temporalment no disponibles. Les estimacions no estan calibrades amb observacions de camp i no garanteixen la presència de bolets ni les condicions reals d’un lloc.</p><p class="hint">El mapa, l’índex i les fotografies no són eines d’identificació ni acrediten la comestibilitat. No consumeixis cap bolet si tens dubtes sobre la seva identificació; consulta una persona experta en micologia. No prenguis decisions de consum o de seguretat basant-te en aquesta app.</p><p class="hint">Comprova sobre el terreny la meteorologia, els accessos, els permisos i les restriccions locals. La retícula visual de 250 m no millora la resolució de la meteorologia: el càlcul es fa en cel·les de 500 m a partir de dades més àmplies. L’històric és meteorologia modelitzada i no un registre de bolets observats.</p><p class="hint">Aquest avís no exclou responsabilitats ni drets que la legislació aplicable no permeti limitar. <a href="https://canalsalut.gencat.cat/ca/salut-a-z/i/intoxicacio-bolets/" target="_blank" rel="noopener">Recomanacions de Canal Salut</a>.</p></details><p class="footer">XAFAPINS / OBSERVA · EXPLORA · RESPECTA<br>App feta per Dr.Sopes.<br>Meteo: Open-Meteo, CC BY 4.0 · Sòl: ISRIC SoilGrids, CC BY 4.0 · Bosc: MITECO · Límits: Eurostat GISCO, © EuroGeographics</p></div></aside>
-<div class="badge" id="resolution">Selecciona una espècie i explora les condicions del bosc.</div>
-</body></html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Xafapins · Boscos i bolets d’Espanya</title>
+  <meta name="description" content="Mapa de bolets d’Espanya: meteorologia, tipus de bosc, pH del sòl i topografia, amb illes, Ceuta i Melilla.">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" type="image/jpeg" href="images/xafapins-logo.jpg">
+  <link rel="preconnect" href="https://iepnb.gob.es" crossorigin>
+  <link rel="preconnect" href="https://maps.isric.org" crossorigin>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+  <script src="environment-layers.js" defer></script>
+  <script src="grid-renderer.js" defer></script>
+  <script src="visual-grid.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="map" aria-label="Mapa micològic d’Espanya"></div>
+
+  <aside class="panel" id="panel">
+    <header>
+      <img class="brand-logo" src="images/xafapins-logo.jpg" alt="" width="72" height="72" decoding="async">
+      <div>
+        <h1>Xafapins</h1>
+        <p>El bosc, a bon moment.</p>
+      </div>
+      <button class="mobile-toggle" id="toggle" type="button" aria-expanded="true" aria-controls="controls" aria-label="Mostra o amaga els controls">−</button>
+    </header>
+
+    <div id="controls">
+      <p class="development-notice">
+        <strong>En desenvolupament · ús orientatiu</strong><br>
+        No garanteix presència de bolets, identificació ni comestibilitat. <a href="#legal-notice">Avís d’ús</a>
+      </p>
+
+      <p class="eyebrow">EXPLORA ESPANYA · BOSC I SÒL</p>
+
+      <label for="region">Regió de previsió</label>
+      <select id="region" disabled></select>
+      <div class="row shortcuts">
+        <button id="all-spain" type="button">Tot Espanya</button>
+        <button id="canaries" type="button">Canàries</button>
+        <button id="share-link" type="button" title="Copia l’enllaç a aquesta vista">Enllaç</button>
+      </div>
+
+      <form id="search-form">
+        <label for="search">Poble o coordenades lat, lon</label>
+        <div class="row">
+          <input id="search" placeholder="Olot, Berga, 42.1, 2.4" required>
+          <button type="submit">Cerca</button>
+        </div>
+      </form>
+      <p class="hint" id="search-message" role="status"></p>
+      <div class="search-results hidden" id="search-results"></div>
+
+      <label for="species">Espècie</label>
+      <select id="species" disabled></select>
+      <label class="checkbox-row" for="season-only">
+        <input type="checkbox" id="season-only">
+        <span>Només espècies en temporada</span>
+      </label>
+      <p class="hint" id="profile"></p>
+
+      <figure class="species-photo hidden" id="species-photo">
+        <img id="species-image" width="480" height="320" alt="" decoding="async">
+        <figcaption id="photo-credit"></figcaption>
+        <p class="hint">Foto de referència: no permet identificar un bolet ni confirmar-ne la comestibilitat.</p>
+      </figure>
+
+      <label for="date">Data · històric i previsió</label>
+      <select id="date" disabled></select>
+      <div class="timeline">
+        <div class="row timeline-controls">
+          <button id="prev-day" type="button" disabled title="Dia anterior" aria-label="Dia anterior">◀</button>
+          <button id="play-days" type="button" disabled title="Reprodueix l’evolució dels dies" aria-label="Reprodueix">▶</button>
+          <button id="next-day" type="button" disabled title="Dia següent" aria-label="Dia següent">▶|</button>
+          <input type="range" id="date-slider" min="0" max="0" value="0" disabled aria-label="Selector ràpid de data">
+        </div>
+        <p class="hint" id="timeline-phase"></p>
+      </div>
+
+      <label for="layer">Condicions al mapa</label>
+      <select id="layer" disabled></select>
+      <label for="opacity">Opacitat de les condicions</label>
+      <input type="range" id="opacity" min="0" max="100" value="65">
+
+      <label for="basemap">Mapa base</label>
+      <select id="basemap">
+        <option value="osm">OpenStreetMap</option>
+        <option value="ign-topo">Topogràfic · IGN (corbes de nivell)</option>
+        <option value="ign-pnoa">Ortofoto · IGN PNOA</option>
+        <option value="opentopo">OpenTopoMap</option>
+      </select>
+
+      <p class="eyebrow">CAPES AMBIENTALS (SUPERPOSABLES)</p>
+      <label for="forest">Tipus de bosc · MITECO</label>
+      <select id="forest">
+        <option value="off">Ocult</option>
+      </select>
+
+      <label for="soil">pH del sòl · SoilGrids</label>
+      <select id="soil">
+        <option value="off">Ocult</option>
+        <option value="on">Visible</option>
+      </select>
+      <p class="hint">pH superficial estimat · 0–5 cm. Es pot superposar a la capa meteorològica.</p>
+
+      <label for="env-opacity">Opacitat de bosc / pH</label>
+      <input type="range" id="env-opacity" min="0" max="100" value="75">
+
+      <div id="environment-legend" class="hidden">
+        <p class="hint" id="environment-caption"></p>
+        <img id="source-legend" alt="Llegenda oficial de la capa" style="max-width:100%">
+      </div>
+
+      <label for="landcover">Cobertes del sòl (només Catalunya · ICGC)</label>
+      <select id="landcover">
+        <option value="off">Ocultes</option>
+        <option value="cobertes_2024">Cobertes 2024 · ICGC</option>
+        <option value="cobertes_2019_2022">Cobertes 2019–2022 · ICGC</option>
+      </select>
+
+      <div class="legend">
+        <b id="legend-title">Carregant…</b>
+        <div class="bar" id="legend-bar"></div>
+        <div class="ends">
+          <span id="legend-min"></span>
+          <span id="legend-max"></span>
+        </div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite">Carregant dades…</div>
+      <p class="hint" id="notice"></p>
+
+      <div id="detail" class="detail hidden" aria-live="polite"></div>
+      <div id="environment-detail" class="detail hidden" aria-live="polite"></div>
+
+      <details>
+        <summary>Com llegir el mapa</summary>
+        <p class="hint">
+          Índex meteorològic i estacional de 0 a 100, sense calibratge de camp. Combina pluja antecedent amb desfase biològic, balance hídric (pluja − ET₀), humitat relativa i vent sec dels darrers 3 dies, temperatura, severitat de glaçades, altitud i estacionalitat. No és una probabilitat de trobar bolets.
+        </p>
+        <p class="hint">
+          El bosc prové del Mapa Forestal d’Espanya (MITECO) i el pH de SoilGrids (250 m, no mesura local). Pots superposar bosc o pH sobre la capa meteorològica i consultar-los junts clicant qualsevol punt. Bosc i pH encara no ponderen numèricament l’índex.
+        </p>
+        <p class="hint">
+          Dates meteo en Europe/Madrid per a tot el mapa, també Canàries. L’altitud prové del model meteorològic. El visor no identifica bolets ni certifica comestibilitat.
+        </p>
+        <p class="hint">
+          <a href="https://www.miteco.gob.es/es/biodiversidad/temas/inventarios-nacionales/mapa-forestal-espana.html" target="_blank" rel="noopener">MITECO</a> ·
+          <a href="https://soilgrids.org" target="_blank" rel="noopener">SoilGrids / ISRIC</a> ·
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
+          <a href="https://www.ign.es/" target="_blank" rel="noopener">IGN</a>
+        </p>
+      </details>
+
+      <details id="legal-notice">
+        <summary>Avís d’ús i seguretat</summary>
+        <p class="hint">
+          Xafapins, creada per Dr.Sopes, és una aplicació experimental en desenvolupament amb finalitat informativa i orientativa. Pot contenir errors, dades incompletes, retards o serveis temporalment no disponibles. Les estimacions no estan calibrades amb observacions de camp i no garanteixen la presència de bolets ni les condicions reals d’un lloc.
+        </p>
+        <p class="hint">
+          El mapa, l’índex i les fotografies no són eines d’identificació ni acrediten la comestibilitat. No consumeixis cap bolet si tens dubtes sobre la seva identificació; consulta una persona experta en micologia. No prenguis decisions de consum o de seguretat basant-te en aquesta app.
+        </p>
+        <p class="hint">
+          Comprova sobre el terreny la meteorologia, els accessos, els permisos i les restriccions locals. La retícula visual de 250 m no millora la resolució de la meteorologia: el càlcul es fa en cel·les de 500 m a partir de dades més àmplies. L’històric és meteorologia modelitzada i no un registre de bolets observats.
+        </p>
+        <p class="hint">
+          Aquest avís no exclou responsabilitats ni drets que la legislació aplicable no permeti limitar.
+          <a href="https://canalsalut.gencat.cat/ca/salut-a-z/i/intoxicacio-bolets/" target="_blank" rel="noopener">Recomanacions de Canal Salut</a>.
+        </p>
+      </details>
+
+      <p class="footer">
+        XAFAPINS / OBSERVA · EXPLORA · RESPECTA<br>
+        App feta per Dr.Sopes.<br>
+        Meteo: Open-Meteo, CC BY 4.0 · Sòl: ISRIC SoilGrids, CC BY 4.0 · Bosc: MITECO · Topografia: IGN · Límits: Eurostat GISCO, © EuroGeographics
+      </p>
+    </div>
+  </aside>
+
+  <div class="badge" id="resolution">Selecciona una espècie i explora les condicions del bosc.</div>
+</body>
+</html>

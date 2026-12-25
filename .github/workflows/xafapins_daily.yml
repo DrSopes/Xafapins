@@ -32,6 +32,7 @@ jobs:
           node-version: '22'
       - run: node --check web/app.js
       - run: node --check web/environment-layers.js
+      - run: node --check web/grid-renderer.js
       - run: node --check web/visual-grid.js
       - run: node --check web/tile-cache-sw.js
       - run: node --test tests/*.test.cjs
@@ -41,7 +42,8 @@ jobs:
         run: python src/download_meteo.py --grid-step 0.16 --forecast-days 7
       - name: Generate all species at 500 m display spacing
         run: python src/predict_engine.py --cell-km 0.5 --all-spain
-      - run: python src/validate_output.py --all-spain
+      - name: Validate all regions
+        run: python src/validate_output.py --all-spain
       - name: Prepare clean Pages artifact
         run: python src/package_site.py
       - uses: actions/upload-pages-artifact@v3

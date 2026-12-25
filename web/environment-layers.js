@@ -41,7 +41,12 @@
     if(signal?.aborted)throw new DOMException('Aborted','AbortError');
     const key=[endpoint,layer,lon.toFixed(5),lat.toFixed(5)].join('|');
     const cached=pointCache.get(key);
-    if(cached&&Date.now()-cached.time<600000)return cached.value;
+    if(cached&&Date.now()-cached.time<600000){
+      // Refresh insertion order for LRU eviction.
+      pointCache.delete(key);
+      pointCache.set(key,cached);
+      return cached.value;
+    }
     const response=await fetch(featureUrl(endpoint,layer,lon,lat,format),{signal});
     if(!response.ok)throw new Error('HTTP '+response.status);
     const value=await response.json();

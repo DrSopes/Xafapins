@@ -21,6 +21,7 @@ jobs:
           node-version: '22'
       - run: node --check web/app.js
       - run: node --check web/environment-layers.js
+      - run: node --check web/grid-renderer.js
       - run: node --check web/visual-grid.js
       - run: node --check web/tile-cache-sw.js
       - run: node --test tests/*.test.cjs
